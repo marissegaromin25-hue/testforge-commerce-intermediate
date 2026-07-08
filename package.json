@@ -1,0 +1,28 @@
+{
+  "name": "testforge-commerce-initial-automation-starter",
+  "version": "1.0.0",
+  "author": "Marisse Aromin Stone",
+  "description": "Initial Playwright automation starter for the TestForge Commerce intermediate course.",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "playwright test",
+    "test:api": "playwright test --project=api",
+    "test:ui": "playwright test --project=ui-chromium",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:products": "playwright test --grep @products",
+    "test:customers": "playwright test --grep @customers",
+    "test:reports": "playwright test --grep @reports",
+    "report": "playwright show-report",
+    "install:browsers": "playwright install chromium"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "zod": "3.24.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.49.1",
+    "@types/node": "22.10.2",
+    "typescript": "5.7.2"
+  }
+}
