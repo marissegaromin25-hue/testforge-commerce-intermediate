@@ -12,7 +12,7 @@
     "test:smoke": "playwright test --grep @smoke",
     "test:products": "playwright test --grep @products",
     "test:customers": "playwright test --grep @customers",
-    "test:reports": "playwright test --grep @reports",
+    "test:orders": "playwright test --grep @orders",
     "report": "playwright show-report",
     "install:browsers": "playwright install chromium"
   },

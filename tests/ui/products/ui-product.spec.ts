@@ -36,7 +36,7 @@ test.describe('@ui Story 2 - Product List and search', () => {
         
     });
 
-    test('should clear search and restore full product list', async ({ productsPage }) => {
+    test('should clear search and restore full product list', async ({ productsPage, productsApiContext }) => {
 
         await test.step('Search for a product', async () => {
             await productsPage.searchProduct("Monitor");
@@ -47,8 +47,9 @@ test.describe('@ui Story 2 - Product List and search', () => {
         });
 
         await test.step('Verify full product list is restored', async () => {
-            const count = await productsPage.getProductCount();
-            expect(count).toBeGreaterThan(1);
+            const allProducts = await productsApiContext.getAllProducts();
+            const uiCount = await productsPage.getProductCount();
+            expect(uiCount).toBe(allProducts.length);
         });
     });
 

@@ -2,6 +2,33 @@
 
 This document defines the behavior in scope. It says what the product should do; the participant workbook explains the take-home deliverables. Treat these acceptance criteria as the source of truth unless you obtain evidence that the requirement itself has changed.
 
+## Environments
+
+| Environment | Purpose                                      | When to Run                        |
+|-------------|----------------------------------------------|------------------------------------|
+| Local       | Active development and debugging             | While writing or fixing tests      |
+| Test        | Integration validation against a shared API  | On every PR or CI push             |
+| Stage       | Pre-production smoke and regression          | Before every production release    |
+
+### Environment Coverage by Story
+
+| Story                              | Local | Test | Stage |
+|------------------------------------|:-----:|:----:|:-----:|
+| Story 1 — User Login               |  ✓    |  ✓   |  ✓    |
+| Story 2 — Product List and Search  |  ✓    |  ✓   |       |
+| Story 3 — Create Product           |  ✓    |  ✓   |       |
+| Story 4 — Duplicate SKU Validation |  ✓    |  ✓   |       |
+| Story 5 — Create Customer          |  ✓    |  ✓   |       |
+| Story 6 — Duplicate Email          |  ✓    |  ✓   |       |
+| Story 7 — Reports                  |  ✓    |  ✓   |  ✓    |
+| Story 8 — Protected API Access     |  ✓    |  ✓   |  ✓    |
+| Story 9 — Order Management [v2]    |  ✓    |  ✓   |       |
+| Story 10 — Dashboard [v2]          |  ✓    |  ✓   |  ✓    |
+
+> Stories marked for Stage are limited to `@smoke` tagged tests only. Full creation and mutation tests run on Local and Test only to avoid polluting Stage data.
+
+---
+
 ## Automation scope for the take-home activity
 
 Initial coverage should include:
@@ -13,7 +40,7 @@ Initial coverage should include:
 5. A small number of negative/validation tests
 6. A clear split between API setup, UI workflows, page objects, data factories, and assertions
 
-Out of scope for the first pass:
+Out of scope for the first pass (v1.0):
 
 - Full order lifecycle automation
 - Exhaustive field validation
@@ -21,6 +48,11 @@ Out of scope for the first pass:
 - Performance testing
 - Full CI/CD pipeline implementation
 - Complex role-based authorization
+
+Added in v2.0 scope:
+
+- Order creation, retrieval, and status update automation (Story 9)
+- Dashboard summary widget, recent orders, and low stock alert automation (Story 10)
 
 ---
 
@@ -235,6 +267,93 @@ This is a good API-only assignment. It reinforces the idea that not all valuable
 
 ---
 
+## Story 9 — Order Management
+
+As an authenticated user, I want to create and manage orders so that I can track purchases from placement through fulfillment.
+
+### Acceptance Criteria
+
+- Given I am logged in
+- And at least one product and one customer exist
+- When I create an order with a customer, one or more products, and a quantity
+- Then the order should be saved successfully
+- And the order should appear in the Orders list with the correct status
+- And the order should be retrievable through the API with the correct structure
+
+- Given an order exists with a completed status
+- When I update the order status (e.g., cancelled)
+- Then the order status should reflect the change
+- And the API should return the updated status
+
+- Given an order exists with a completed status
+- When I update the order status (e.g., refund)
+- Then the order status should reflect the change
+- And the API should return the updated status
+
+- Given I am not logged in
+- When I request a protected orders endpoint
+- Then the API should return an authentication error
+
+### Suggested UI Tests
+
+- `@smoke @ui @orders can create an order through UI and verify through API`
+- `@ui @orders orders list displays created order with correct status`
+- `@ui @orders can update order status from the order detail page`
+
+### Suggested API Tests
+
+- `@smoke @api @orders can create and retrieve an order through API`
+- `@api @orders order contains expected contract shape`
+- `@api @orders can update order status through API`
+- `@api @auth protected orders endpoint requires authentication`
+
+### Automation Notes
+
+Order creation depends on existing product and customer records. Use API setup to create prerequisite data before each order test rather than relying on seeded records. If the API supports order deletion, protect cleanup inside a `finally` block. If not, document the constraint and use unique reference data to avoid collision.
+
+Status transition tests should assert the new status value through the API response, not just the UI label, to avoid false positives from display-only changes.
+
+---
+
+## Story 10 — Dashboard
+
+As an authenticated user, I want to see a summary dashboard so that I can quickly understand the current state of sales, inventory, customers, and recent activity.
+
+### Acceptance Criteria
+
+- Given I am logged in
+- When I am redirected to the dashboard after login
+- Then the dashboard summary widgets should be visible
+- And each widget should display a numeric value or a meaningful placeholder
+
+- Given I am on the dashboard
+- When I view the recent orders section
+- Then the most recently created orders should be listed
+- And each row should include at minimum an order identifier and a status
+
+- Given I am on the dashboard
+- When I view the low stock or inventory alert section
+- Then products below the stock threshold should be flagged or highlighted
+
+### Suggested UI Tests
+
+- `@smoke @ui @dashboard dashboard summary widgets are visible after login`
+- `@ui @dashboard recent orders section displays latest orders`
+- `@ui @dashboard low stock section flags products below threshold`
+
+### Suggested API Tests
+
+- `@api @dashboard dashboard summary endpoint returns expected contract shape`
+- `@api @dashboard recent orders data is consistent with orders API`
+
+### Automation Notes
+
+The dashboard is primarily a read and aggregation surface. Focus on structural visibility and contract shape for the first pass rather than exact numeric values, which depend on test data volume and order state.
+
+For the recent orders widget, cross-validate the dashboard API response against the orders API to confirm consistency rather than hardcoding expected counts. Avoid asserting on total counts unless the test controls all data in the environment.
+
+---
+
 # Coverage Map
 
 - Authentication and smoke coverage provide completed reference examples.
@@ -242,6 +361,8 @@ This is a good API-only assignment. It reinforces the idea that not all valuable
 - Customer API coverage is complete; customer UI creation is a required exercise.
 - Reports API coverage is complete; reports UI smoke coverage is a required exercise.
 - Protected endpoint coverage is a required API exercise.
+- **[v2]** Order management API and UI coverage is a required exercise covering creation, retrieval, and status updates.
+- **[v2]** Dashboard UI smoke and API contract coverage is a required exercise covering summary widgets, recent orders, and low stock alerts.
 
 ---
 
@@ -260,6 +381,4 @@ A test is considered acceptable when:
 - It cleans up automation-created data when practical.
 - Cleanup is protected by `finally` when the API supports deletion.
 - It contains no arbitrary sleeps or execution-order dependency.
-- `SUBMISSION.md` identifies whether a documented failure belongs to the environment, automation, product, or test data.
 
-For exercise deliverables, checkpoints, and assessment criteria, see `docs/participant-workbook.md`.

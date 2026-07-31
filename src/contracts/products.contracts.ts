@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'zod'; 
 
 export const ProductSchema = z.object({
   id: z.string(),
@@ -11,10 +11,9 @@ export const ProductSchema = z.object({
   createdAt: z.string(),
   updatedAt: z.string().optional()
 });
-// Product — WRAPPED in an object
+
 export const ProductListSchema = z.array(ProductSchema);
 
-// Product — a BARE array
 export const ProductSearchResponseSchema = ProductListSchema;
 
 export const ProductSearchEmptyResponseSchema = z.object({

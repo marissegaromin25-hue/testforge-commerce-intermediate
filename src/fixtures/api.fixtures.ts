@@ -5,6 +5,8 @@ import { AuthApiClient } from '../clients/auth.api.client';
 import { ProductsApiClient } from '../clients/products.api.client';
 import { CustomerApiClient } from '../clients/customer.api.client';
 import { ReportsApiClient } from '../clients/reports.api.client';
+import { OrderData } from '../data/order.factory';
+import { OrdersApiClient } from '../clients/order.api.client';
 
 type ApiFixtures = {
     authApi: AuthApiClient;
@@ -12,6 +14,7 @@ type ApiFixtures = {
     customerApiContext: CustomerApiClient;
     reportsApiContext: ReportsApiClient;
     unauthenticatedApiContext: APIRequestContext;
+    orderApiContext: OrdersApiClient;
 };
 
 export const test = base.extend<ApiFixtures>({
@@ -55,6 +58,16 @@ export const test = base.extend<ApiFixtures>({
         await apiContext.dispose();
     },
 
+    orderApiContext: async ({ }, use) => {
+        const apiContext = await playwrightRequest.newContext({baseURL: env.apiBaseUrl,});
+        const authClient = new AuthApiClient(apiContext);
+        await authClient.login(env.email, env.password);
+        const client = new OrdersApiClient(apiContext);
+        await use(client);
+        await apiContext.dispose();
+    },
+
+    
 });
 
 export { expect } from '@playwright/test';

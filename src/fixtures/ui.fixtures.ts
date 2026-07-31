@@ -6,7 +6,8 @@ import { productsFormPage } from '../pages/productForm.pages';
 import { CustomersPage } from '../pages/customer.pages';
 import { costumerFormPage } from '../pages/customerForm.pages';
 import { ReportsPage } from '../pages/reports.pages';
-
+import { OrdersPage } from '../pages/orders.pages';
+import { OrderFormPage } from '../pages/ordersForm.pages';
 
 type Fixtures = {
   loginPage: LoginPage;
@@ -19,6 +20,8 @@ type Fixtures = {
   customerFormPage: costumerFormPage;
   customerEditFormPage: (id: string) => Promise<costumerFormPage>;
   reportsPage: ReportsPage;
+  ordersPage: OrdersPage;
+  orderFormPage: OrderFormPage;
 };
 
 export const test = base.extend<Fixtures>({
@@ -95,6 +98,20 @@ export const test = base.extend<Fixtures>({
     await authenticatedPage.goto('/reports');
     await reportsPage.expectLoaded();
     await use(reportsPage);
+  },
+
+  ordersPage: async ({ authenticatedPage }, use) => {
+    const ordersPage = new OrdersPage(authenticatedPage);
+    await authenticatedPage.goto('/orders');
+    await ordersPage.expectLoaded();
+    await use(ordersPage);
+  },
+
+  orderFormPage: async ({ authenticatedPage }, use) => {
+    const orderFormPage = new OrderFormPage(authenticatedPage);
+    await authenticatedPage.goto('/orders/new');
+    await orderFormPage.expectLoaded();
+    await use(orderFormPage);
   },
 
 });
